@@ -9,6 +9,8 @@ You need an Android phone with USB host (OTG) and an adapter or a cable for it.
 With [Callstone](https://github.com/Fede-26/callstone): **Connections**, **Radio connection**, **USB**, then turn on **Receive**. Turn on **Transmit** only when the
 [levels](set-the-levels.md) are right.
 
+[APRSdroid](https://github.com/ge0rg/aprsdroid) has KISS over USB too: protocol **KISS**, link **USB**. Nobody has tried it with this TNC yet.
+
 ## Computer
 
 - **Direwolf** and other programs that can open a serial KISS TNC: give them the port, such as `/dev/ttyACM0`.
