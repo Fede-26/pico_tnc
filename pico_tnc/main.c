@@ -208,16 +208,8 @@ int main()
 
         /* check if any ports are kiss and have input */
         // incoming KISS frame from serial
-        int ch;
-        if(tty[0].kiss_mode)
-        {
-            if( tty_getch(&tty[0], &ch) ) kiss_input(&tty[0], ch);
-        }
-
-        if(tty[1].kiss_mode)
-        {
-            if( tty_getch(&tty[1], &ch) ) kiss_input(&tty[1], ch);
-        }
+        if(tty[0].kiss_mode) kiss_poll(&tty[0]);
+        if(tty[1].kiss_mode) kiss_poll(&tty[1]);
 
         if (tnc_time() - dip_check_time >= TIME_1SECOND) {
             dip_check_time = tnc_time();

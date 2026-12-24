@@ -78,6 +78,14 @@ void tty_write(tty_t *ttyp, uint8_t const *data, int len)
     if (ttyp->tty_serial == TTY_UART0) serial_write(data, len);
 }
 
+/* bytes that a write can add without losing any */
+int tty_write_space(tty_t *ttyp)
+{
+    if (ttyp->tty_serial == TTY_USB) return usb_write_space();
+    if (ttyp->tty_serial == TTY_UART0) return serial_write_space();
+    return 0;
+}
+
 void tty_write_char(tty_t *ttyp, uint8_t ch)
 {
     if (ttyp->tty_serial == TTY_USB) {

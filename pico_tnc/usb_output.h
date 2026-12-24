@@ -31,6 +31,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 void usb_output_init(void);
 void usb_output(void);
+int usb_write_space(void);
 void usb_write(uint8_t const *data, int len);
 void usb_write_char(uint8_t ch);
 

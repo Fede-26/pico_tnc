@@ -40,7 +40,6 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "tty.h"
 #include "serial.h"
 #include "send.h"
-#include "kiss.h"
 #include "receive.h" // added by Codex
 
 uint32_t __tnc_time;
@@ -762,10 +761,6 @@ void tnc_emulate(void)
       RxCharIn_Idx = 1; /* Let everyone know */
       Ax25_In_Dly = 75; /* this is an arbitrary delay amount so emulator can process rx packets */
 
-      /* Before removing any incoming ax25 packets send to any kiss ports */
-      // incoming KISS frame to serial
-      if(tty[0].kiss_mode) kiss_output(&tty[0],&tnc[0]);
-      if(tty[1].kiss_mode) kiss_output(&tty[1],&tnc[0]);
     }
 
     if(Ax25_In_Dly && !RxCharIn_Idx && !txundr_count) Ax25_In_Dly--;

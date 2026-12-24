@@ -36,7 +36,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "serial.h"
 
 #define UART_BAUDRATE 115200
-#define UART_QUEUE_LEN 1024
+#define UART_QUEUE_LEN 2048 // the longest KISS frame
 
 //#define GPS_ENABLE 1
 
@@ -71,9 +71,14 @@ void serial_init(void)
 #endif
 }
 
+int serial_write_space(void)
+{
+    return UART_QUEUE_LEN - queue_get_level(&uart_queue);
+}
+
 void serial_write(uint8_t const *data, int len)
 {
-    int free = UART_QUEUE_LEN - queue_get_level(&uart_queue);
+    int free = serial_write_space();
 
     for (int i = 0; i < len && i < free; i++) {
         if (!queue_try_add(&uart_queue, &data[i])) break;

@@ -31,7 +31,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "pico/sync.h"
 #include "pico/util/queue.h"
 
-#define QUEUE_SIZE 1024
+#define QUEUE_SIZE 2048 // the longest KISS frame
 
 static queue_t usb_queue;
 
@@ -39,6 +39,11 @@ void usb_output_init(void)
 {
     queue_init(&usb_queue, sizeof(uint8_t), QUEUE_SIZE);
     assert(usb_queue != NULL);
+}
+
+int usb_write_space(void)
+{
+    return QUEUE_SIZE - queue_get_level(&usb_queue);
 }
 
 void usb_write(uint8_t const *data, int len)

@@ -119,7 +119,9 @@ void kiss_input(tty_t * ttyp, int ch)
             switch (ch) {
                 case FEND:
                     kiss_packet(ttyp);      // send kiss packet
-                    ttyp->kiss_state = KISS_OUTSIDE;
+                    // This FEND may also be the first of the next frame. Going back to
+                    // KISS_OUTSIDE here lost every frame after a single extra FEND.
+                    ttyp->kiss_idx = 0;
                     break;
 
                 case FESC:
@@ -136,6 +138,12 @@ void kiss_input(tty_t * ttyp, int ch)
             break;
 
         case KISS_FESC:
+
+            if (ch == FEND) { // broken escape, drop the frame
+                ttyp->kiss_idx = 0;
+                ttyp->kiss_state = KISS_INSIDE;
+                break;
+            }
 
             switch (ch) {
                 case TFEND:
@@ -158,42 +166,58 @@ void kiss_input(tty_t * ttyp, int ch)
 
         case KISS_ERROR:
             // discard chars until FEND
-            if (ch == FEND) ttyp->kiss_state = KISS_OUTSIDE;
+            if (ch == FEND) {
+                ttyp->kiss_idx = 0;
+                ttyp->kiss_state = KISS_INSIDE;
+            }
     }
 }
 
-void kiss_output(tty_t *ttyp, tnc_t *tp)
+#define KISS_POLL_MAX 256   // bytes per pass, so the main loop keeps its pace
+
+void kiss_poll(tty_t *ttyp)
 {
-    int len = Ax25_In_Q[Ax25_In_Tail].count -1;
+    int ch;
 
-    // KISS start
-    tty_write_char(ttyp, FEND);
+    for (int i = 0; i < KISS_POLL_MAX; i++) {
+        // A frame that finds the send queue full is lost. Leave it in the input
+        // buffer instead: when that fills up, USB makes the host wait.
+        for (int port = 0; port < PORT_N; port++) {
+            if (send_queue_free(&tnc[port]) < KISS_PACKET_LEN + 4) return;
+        }
+        if (!tty_getch(ttyp, &ch)) return;
+        kiss_input(ttyp, ch);
+    }
+}
 
-    // kiss type, port, data frame 0
-//    uint8_t type = tp->port << 4;
-    uint8_t type = 0; // Both ports report as 0 for now
-    tty_write_char(ttyp, type);
+/* data: a received packet without its FCS */
+void kiss_output(tty_t *ttyp, const uint8_t *data, int len)
+{
+    static uint8_t frame[2 * DATA_LEN + 3]; // every byte escaped, two FEND and the type
+    int n = 0;
 
-    for (int i = 0; i < len; i++) { // FCS Strip'd in ax25 ax25_InQ_Insert
+    frame[n++] = FEND;
+    frame[n++] = 0; // kiss type, data frame. Both ports report as 0 for now
 
-        int ch =  Ax25_In_Q[Ax25_In_Tail].data[i];
-
-        switch (ch) {
+    for (int i = 0; i < len; i++) {
+        switch (data[i]) {
             case FEND:
-                tty_write_char(ttyp, FESC);
-                tty_write_char(ttyp, TFEND);
+                frame[n++] = FESC;
+                frame[n++] = TFEND;
                 break;
 
             case FESC:
-                tty_write_char(ttyp, FESC);
-                tty_write_char(ttyp, TFESC);
+                frame[n++] = FESC;
+                frame[n++] = TFESC;
                 break;
 
             default:
-                tty_write_char(ttyp, ch);
+                frame[n++] = data[i];
         }
     }
 
-    // KISS end
-    tty_write_char(ttyp, FEND);
+    frame[n++] = FEND;
+
+    // KISS has no checksum: the host cannot tell a cut frame from a good one.
+    if (tty_write_space(ttyp) >= n) tty_write(ttyp, frame, n);
 }

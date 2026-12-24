@@ -36,6 +36,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "ax25.h"
 #include "usb_output.h"
 #include "tty.h"
+#include "kiss.h"
 
 #define FCS_OK 0x0f47
 //#define FCS_OK (0x0f47 ^ 0xffff)
@@ -132,6 +133,11 @@ static bool rx_packet(tnc_t *tp, uint8_t *data, int len)
     //printf("\n*** Pllq=%d,%d\n",tp->pll_quality,tp->flag_count);
 
     if (rx_duplicate(tp, data, len)) return false;
+
+    // Straight to the KISS ports: the emulated TNC takes about 1 s for a packet
+    // of 100 bytes, so on a busy channel packets waited for it, or got lost.
+    if (tty[0].kiss_mode) kiss_output(&tty[0], data, len - 2);
+    if (tty[1].kiss_mode) kiss_output(&tty[1], data, len - 2);
 
     // Here check if ax25 Input Queue has room and if so insert
     if(ax25_InQ_HasRoom()) ax25_InQ_Insert(data, len);

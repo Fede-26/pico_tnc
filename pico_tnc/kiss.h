@@ -40,4 +40,5 @@ enum KISS_STATE {
 };
 
 void kiss_input(tty_t *ttyp, int ch);
-void kiss_output(tty_t *ttyp, tnc_t *tp);
+void kiss_poll(tty_t *ttyp);
+void kiss_output(tty_t *ttyp, const uint8_t *data, int len);
