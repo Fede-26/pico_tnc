@@ -264,7 +264,7 @@ static void decode2(tnc_t *tp, int val)
 {
     int32_t prev_pll = tp->pll_counter >> 31; // compiler bug workaround
 
-    tp->pll_counter += PLL_STEP;
+    tp->pll_counter = (uint32_t)tp->pll_counter + PLL_STEP; // it wraps around once per bit
 
     if ((tp->pll_counter >> 31) < prev_pll) { // overflow
 
@@ -354,7 +354,7 @@ static void slicer_pll(tnc_t *tp, slicer_t *sp, int val)
 {
     int32_t prev_pll = sp->pll_counter >> 31;
 
-    sp->pll_counter += PLL_STEP;
+    sp->pll_counter = (uint32_t)sp->pll_counter + PLL_STEP;
 
     if ((sp->pll_counter >> 31) < prev_pll) { // overflow
         slicer_bit(tp, sp, val == sp->nrzi);
