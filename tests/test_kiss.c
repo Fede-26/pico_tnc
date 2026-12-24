@@ -112,5 +112,16 @@ int main(void)
     kiss_output(&port, (const uint8_t *)"four", 4);
     check("a frame that does not fit is dropped whole", host_len == 9);
 
+    start();
+    static const struct { const char *text; int len, value; } hardware[] = {
+        { "\xc0\x06" "fx25=16\xc0", 10, 16 }, { "\xc0\x06" "fx25=17\xc0", 10, 16 }, { "\xc0\x06" "fx25=\xc0", 8, 16 },
+        { "\xc0\x06" "fx25=640\xc0", 11, 16 }, { "\xc0\x06" "fx25=6x\xc0", 10, 16 }, { "\xc0\x06" "fx25=64\xc0", 10, 64 }, { "\xc0\x06" "fx25=0\xc0", 9, 0 },
+    };
+    bool right = true;
+    for (int i = 0; i < 7; i++) {
+        feed(hardware[i].text, hardware[i].len);
+        right &= tnc[0].fx25_check == hardware[i].value;
+    }
+    check("FX.25 on and off", right);
     return failures != 0;
 }

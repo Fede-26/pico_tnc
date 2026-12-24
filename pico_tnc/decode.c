@@ -108,14 +108,14 @@ static void display_packet(tty_t *ttyp, tnc_t *tp)
 }
 
 // Several slicers usually decode the same packet; pass it on only once.
-static bool rx_duplicate(tnc_t *tp, uint8_t *data, int len)
+static bool rx_duplicate(tnc_t *tp, uint8_t *data, int len, uint32_t window)
 {
     uint16_t fcs = data[len - 2] | (data[len - 1] << 8);
     uint32_t now = tnc_time();
 
     for (int i = 0; i < RX_DUP_N; i++) {
         if (tp->dup_len[i] == len && tp->dup_fcs[i] == fcs
-            && now - tp->dup_time[i] < RX_DUP_TIME) return true;
+            && now - tp->dup_time[i] < window) return true;
     }
     tp->dup_fcs[tp->dup_idx] = fcs;
     tp->dup_len[tp->dup_idx] = len;
@@ -124,7 +124,7 @@ static bool rx_duplicate(tnc_t *tp, uint8_t *data, int len)
     return false;
 }
 
-static bool rx_packet(tnc_t *tp, uint8_t *data, int len)
+static bool rx_packet(tnc_t *tp, uint8_t *data, int len, uint32_t window)
 {
     if (len < MIN_LEN) return false;
 
@@ -132,7 +132,7 @@ static bool rx_packet(tnc_t *tp, uint8_t *data, int len)
     if (ax25_fcs(0, data, len) != FCS_OK) return false;
     //printf("\n*** Pllq=%d,%d\n",tp->pll_quality,tp->flag_count);
 
-    if (rx_duplicate(tp, data, len)) return false;
+    if (rx_duplicate(tp, data, len, window)) return false;
 
     // Straight to the KISS ports: the emulated TNC takes about 1 s for a packet
     // of 100 bytes, so on a busy channel packets waited for it, or got lost.
@@ -163,7 +163,7 @@ static bool rx_packet(tnc_t *tp, uint8_t *data, int len)
 
 static void output_packet(tnc_t *tp)
 {
-    if (!rx_packet(tp, tp->data, tp->data_cnt)) return;
+    if (!rx_packet(tp, tp->data, tp->data_cnt, RX_DUP_TIME)) return;
 
     for (int i = TTY_USB; i <= TTY_UART0; i++) {
         tty_t *ttyp = &tty[i];
@@ -183,8 +183,21 @@ static void output_packet(tnc_t *tp)
 
 #define AX25_FLAG 0x7e
 
+static void fx25_bit(tnc_t *tp, int slicer, int bit)
+{
+    static uint8_t data[FX25_BLOCK];
+    int len = fx25_rx_bit(&tp->fx25[slicer], bit, data);
+
+    if (!len) return;
+    rx_packet(tp, data, len, RX_DUP_FX25_TIME);
+    // The other slicers hold the same block, and each repair takes some milliseconds.
+    for (int i = 0; i <= RX_SLICERS; i++) tp->fx25[i].mode = NULL;
+}
+
 static void decode_bit(tnc_t *tp, int bit)
 {
+    fx25_bit(tp, RX_SLICERS, bit);
+
     tp->flag <<= 1;
     tp->flag |= bit;
 
@@ -318,6 +331,8 @@ static void decode2(tnc_t *tp, int val)
 // decode_bit() for an extra slicer
 static void slicer_bit(tnc_t *tp, slicer_t *sp, int bit)
 {
+    fx25_bit(tp, sp - tp->slicer, bit);
+
     sp->flag <<= 1;
     sp->flag |= bit;
 
@@ -333,7 +348,7 @@ static void slicer_bit(tnc_t *tp, slicer_t *sp, int bit)
 
         case DATA:
         if ((sp->flag & 0x3f) == 0x3f) { // end of packet
-            rx_packet(tp, sp->data, sp->data_cnt);
+            rx_packet(tp, sp->data, sp->data_cnt, RX_DUP_TIME);
             sp->state = FLAG;
             break;
         }
@@ -377,6 +392,7 @@ void decode_reset(tnc_t *tp)
 {
     tp->state = FLAG;
     for (int i = 0; i < RX_SLICERS; i++) tp->slicer[i].state = FLAG;
+    for (int i = 0; i <= RX_SLICERS; i++) tp->fx25[i].mode = NULL;
 }
 
 void demodulator(tnc_t *tp, int adc)

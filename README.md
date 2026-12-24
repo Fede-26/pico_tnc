@@ -13,6 +13,12 @@ PICO TNC aka (Pocket Pico) is the Terminal Node Controler for Amateur Packet Rad
 - Operates with open squelch
 - TTL Serial Port is configured by emulated TNC parameters when used as a console port.
 
+## FX.25
+
+The TNC decodes [FX.25](https://en.wikipedia.org/wiki/FX.25_Forward_Error_Correction) packets, which carry check bytes that repair errors, as well as ordinary ones. To
+transmit them too, send the KISS command 6 (SetHardware) with the text `fx25=16`, `fx25=32` or `fx25=64`, the number of check bytes. `fx25=0` turns
+them off, as after each restart. Receivers without FX.25 still decode the packet. A packet that does not fit in a block leaves as usual.
+
 ## Todo
 - Investigate if FX.25 can be added especially for hf.
 

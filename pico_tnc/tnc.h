@@ -9,6 +9,7 @@
 
 #include "filter.h"
 #include "ax25.h"
+#include "fx25_frame.h"
 //#include "cmd.h"
 
 #include "sio.h"
@@ -140,6 +141,7 @@ typedef struct TTY tty_t;
 #define RX_SLICERS 4
 #define RX_DUP_N 4          // remembered packets for the duplicate filter
 #define RX_DUP_TIME 50      // 500 ms
+#define RX_DUP_FX25_TIME 250 // the check bytes of FX.25 end up to 1.7 s after the frame
 
 typedef struct {
     uint16_t data_cnt;
@@ -181,6 +183,7 @@ typedef struct TNC {
 
     // extra slicers and duplicate filter
     slicer_t slicer[RX_SLICERS];
+    fx25_rx_t fx25[RX_SLICERS + 1]; // the last one belongs to decode_bit
     int32_t rx_level;
     uint16_t dup_fcs[RX_DUP_N];
     uint16_t dup_len[RX_DUP_N];
@@ -278,6 +281,8 @@ typedef struct TNC {
     queue_t send_queue;
     int send_time;
     int send_len;
+    bool send_raw; // FX.25: without bit stuffing
+    uint8_t fx25_check; // check bytes of transmitted packets: 0 (off), 16, 32 or 64
     int send_state;
     int send_data;
 

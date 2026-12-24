@@ -26,6 +26,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
 #include <stdio.h>
+#include <string.h>
 #include "pico/stdlib.h"
 
 #include "kiss.h"
@@ -99,6 +100,20 @@ void kiss_packet(tty_t *ttyp)
         case KISS_FULLDPLX:
             tp->ax25_parms[KISS_FULLDUPLEX] = val;
             break;
+
+        case KISS_SETHARDWARE: {
+            // text: fx25=0 (off), fx25=16, fx25=32 or fx25=64 check bytes. Lasts until a restart.
+            static const char name[] = "fx25=";
+            int n = ttyp->kiss_idx - 1;
+            if (n < sizeof(name) || n > sizeof(name) + 1 || memcmp(&ttyp->kiss_buf[1], name, sizeof(name) - 1)) break;
+            int check = 0;
+            for (int i = sizeof(name); i <= n; i++) {
+                int digit = ttyp->kiss_buf[i] - '0';
+                check = digit < 0 || digit > 9 ? 100 : check * 10 + digit;
+            }
+            if (check == 0 || check == 16 || check == 32 || check == 64) tp->fx25_check = check;
+            break;
+        }
     }
 }
 

@@ -15,7 +15,7 @@ run() {
 }
 
 run test_kiss $src/kiss.c
-run test_receive $src/decode.c $src/bell202.c $src/filter.c
+run test_receive $src/decode.c $src/bell202.c $src/filter.c $src/fx25.c $src/fx25_frame.c
 run test_level $src/level.c
 run test_rgb_level -DWAVESHARE_RP2040_ZERO -DPICO_DEFAULT_WS2812_PIN=16 $src/level.c
 exit $status

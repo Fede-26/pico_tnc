@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 #include "pico/stdlib.h"
 #include "hardware/dma.h"
 #include "hardware/pwm.h"
@@ -117,12 +118,33 @@ static void send_start(tnc_t *tp)
     }
 }
 
+#define SEND_RAW 0x8000 // in the packet length: no bit stuffing
+
+static bool send_fx25(tnc_t *tp, uint8_t *data, int len)
+{
+    static uint8_t frame[FX25_BLOCK + 2], block[FX25_MOST];
+    int fcs = ax25_fcs(0, data, len);
+
+    memcpy(frame, data, len);
+    frame[len] = fcs;
+    frame[len + 1] = fcs >> 8;
+
+    int length = fx25_frame(block, frame, len + 2, tp->fx25_check);
+    if (!length || send_queue_free(tp) < length + 2) return false; // too long: a normal packet
+
+    uint8_t head[2] = { length, (length | SEND_RAW) >> 8 };
+    for (int i = 0; i < 2; i++) queue_try_add(&tp->send_queue, &head[i]);
+    for (int i = 0; i < length; i++) queue_try_add(&tp->send_queue, &block[i]);
+    return true;
+}
+
 bool send_packet(tnc_t *tp, uint8_t *data, int len)
 {
     int length = len + 2; // fcs 2 byte
     uint8_t byte;
 
     if (send_queue_free(tp) < length + 2) return false; // queue has no room
+    if (tp->fx25_check && len <= FX25_BLOCK && send_fx25(tp, data, len)) return true;
 
     // packet length
     byte = length;
@@ -420,6 +442,8 @@ void send(void)
                 }
                 // read packet length high byte
                 tp->send_len += data << 8;
+                tp->send_raw = tp->send_len & SEND_RAW;
+                tp->send_len &= ~SEND_RAW;
                 //printf("(%d) send: SP_DATA_START, len = %d\n", tnc_time(), tp->send_len);
                 if (!queue_try_remove(&tp->send_queue, &data)) {
                     printf("send: send_queue underrun, data(1)\n");
@@ -433,7 +457,7 @@ void send(void)
 
             case SP_DATA:
                 //printf("(%d) send: SP_DATA\n", tnc_time());
-                if (!send_byte(tp, tp->send_data, true)) break;
+                if (!send_byte(tp, tp->send_data, !tp->send_raw)) break;
                 if (tp->send_len <= 0) {
                     tp->send_len = (tp->ax25_parms[KISS_TXTAIL]  * 3) / 2 + MIN_TAIL_FLAGS; // TXAIL * 10 [ms] into number of flags
                     tp->send_state = SP_SEND_FLAGS;
