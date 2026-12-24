@@ -37,7 +37,7 @@ You need an amateur radio licence to transmit.
 | TNC with commands and a mailbox   | Yes, or KISS                                   | No, KISS only            |
 | Transmit level                    | With resistors                                 | In the settings          |
 | Packets decoded in the same test  | 741 of 1600                                    | 1002 of 1600             |
-| Tried with a radio                | Yes, with a Baofeng                            | Not yet                  |
+| Tried with a radio                | Yes, with a Baofeng                            | Yes, with a Baofeng      |
 
 # The original Pocket Pico
 
