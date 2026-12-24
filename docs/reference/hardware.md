@@ -51,8 +51,8 @@ The [printed circuit board](../../pico-pcb) of Pocket Pico has a different circu
 | ------ | ---------------------- | ------------------------------------ |
 | SPK    | 2.5 mm plug, tip       | Tip                                  |
 | GND    | 2.5 mm plug, sleeve    | Sleeve                               |
-| MIC    | 3.5 mm plug, ring      | Second ring                          |
-| PTT    | 3.5 mm plug, sleeve    | Second ring, through 2 kΩ            |
+| MIC    | 3.5 mm plug, ring      | Contact 3 from the tip, second ring  |
+| PTT    | 3.5 mm plug, sleeve    | Contact 3 too, through 2 kΩ          |
 
 The Baofeng cable was tried. The FT-70D cable follows published circuits and was not tried yet. The [guide](../how-to/connect-a-radio.md) has the sources and the settings of the radios.
 
