@@ -6,13 +6,15 @@ You need:
 
 - a Raspberry Pi Pico and a USB cable that carries data,
 - one wire, to connect GPIO 16 to GND,
-- a computer with macOS or Linux, [the Pico SDK](https://github.com/raspberrypi/pico-sdk) 2, its ARM compiler, CMake and `screen`.
+- a computer with macOS or Linux, and `screen`.
 
 The numbers on this page are GPIO numbers, not the positions of the pins.
 
-## 1. Build the firmware
+## 1. Get the firmware
 
-In the folder of this project:
+Download `pico_tnc-VERSION-pico.uf2` from the latest [release](https://github.com/Fede-26/pico_tnc/releases). For a Waveshare RP2040-Zero take the file that ends in `rp2040-zero.uf2`.
+
+Or build it, with [the Pico SDK](https://github.com/raspberrypi/pico-sdk) 2, its ARM compiler and CMake. In the folder of this project:
 
 ```sh
 export PICO_SDK_PATH=/path/to/pico-sdk
@@ -25,7 +27,7 @@ The result is `build/pico_tnc/pico_tnc.uf2`. Do not take the file `pico_tnc.uf2`
 ## 2. Write it
 
 1. Hold **BOOTSEL** on the Pico while you connect USB. A drive called `RPI-RP2` appears.
-2. Copy `build/pico_tnc/pico_tnc.uf2` to it. The drive disappears, and the Pico starts the TNC.
+2. Copy the file to it. The drive disappears, and the Pico starts the TNC.
 
 ## 3. Open the console
 

@@ -24,7 +24,8 @@ The layout is for a perfboard with separate pads, 17 by 20 holes. All parts lie 
 
 3. Leave JP1 open for KISS.
 
-Build the firmware with `-DPICO_BOARD=waveshare_rp2040_zero`.
+The firmware is the file of the [release](https://github.com/Fede-26/pico_tnc/releases) that ends in `rp2040-zero.uf2`, or a build with `-DPICO_BOARD=waveshare_rp2040_zero`. Nobody has tried it on a board yet: write it
+to the bare RP2040-Zero and check USB and the LED before you solder.
 
 ## Check before the first start
 
