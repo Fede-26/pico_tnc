@@ -1,4 +1,45 @@
-# Pocket Pico TNC
+# Pocket Pico TNC, as a USB dongle for a handheld radio
+
+A packet radio TNC on a Raspberry Pi Pico. This fork of [Pocket Pico](https://github.com/pfiliberti/pico_tnc) adds what a small KISS dongle for a handheld radio and an APRS app needs:
+
+- **KISS that keeps every frame**: an extra separator or a full queue no longer loses one, and received packets reach the app without waiting for the emulated TNC.
+- **Volume on the LED** of the board: too low, right or too high.
+- **[FX.25](docs/explanation/modem.md#fx25)** forward error correction, in both directions. Older receivers still decode the packets.
+- **Waveshare RP2040-Zero** as a second board, with its RGB LED.
+- **A circuit with common parts** for a [Baofeng or a Yaesu FT-70D](docs/how-to/connect-a-radio.md), and a layout for a perfboard.
+
+Everything of Pocket Pico is still there, with the full TNC and its mailbox.
+
+## Status
+
+The Pico with this circuit and a Baofeng receives and transmits: packets went from a phone with [Callstone](https://github.com/Fede-26/callstone) to a second radio and back. FX.25 and the RP2040-Zero passed their
+tests on a computer, and nobody has tried them on a board yet. The same goes for the FT-70D cable.
+
+## Start here
+
+| You want to                                 | Read                                                                 |
+| ------------------------------------------- | -------------------------------------------------------------------- |
+| Try the firmware on a bare Pico             | [Your first start, without a radio](docs/tutorials/first-start.md)   |
+| Build the circuit                           | [Build the board](docs/how-to/build-the-board.md)                    |
+| Connect a Baofeng or a Yaesu FT-70D         | [Connect a radio](docs/how-to/connect-a-radio.md)                    |
+| Look up anything else                       | [Documentation](docs/README.md)                                      |
+
+You need an amateur radio licence to transmit.
+
+## The version for the ESP32-C3
+
+[esp32c3-tnc](https://github.com/Fede-26/esp32c3-tnc) uses the same radio circuit with an ESP32-C3 and a small display.
+
+|                                   | pico_tnc                                       | esp32c3-tnc              |
+| --------------------------------- | ---------------------------------------------- | ------------------------ |
+| Connection                        | USB, serial wires                              | Bluetooth, Wi-Fi, USB    |
+| Display                           | No, an LED shows the volume                    | Yes, with a menu         |
+| TNC with commands and a mailbox   | Yes, or KISS                                   | No, KISS only            |
+| Transmit level                    | With resistors                                 | In the settings          |
+| Packets decoded in the same test  | 741 of 1600                                    | 1002 of 1600             |
+| Tried with a radio                | Yes, with a Baofeng                            | Not yet                  |
+
+# The original Pocket Pico
 
 PICO TNC aka (Pocket Pico) is the Terminal Node Controler for Amateur Packet Radio powered by Raspberry Pi Pico. This is a fork of that project. I have removed all of the major features of the code except for the modulator/demodulator section and inserted a z80 emulator from my TNCEMU project that emulates a Heathkit HK21 Pocket Packet. Introductory Video can be seen here: https://youtu.be/zq6JLoosqGQ
 ![pcb_art](pico-tnc.jpg)
@@ -13,20 +54,11 @@ PICO TNC aka (Pocket Pico) is the Terminal Node Controler for Amateur Packet Rad
 - Operates with open squelch
 - TTL Serial Port is configured by emulated TNC parameters when used as a console port.
 
-## FX.25
-
-The TNC decodes [FX.25](https://en.wikipedia.org/wiki/FX.25_Forward_Error_Correction) packets, which carry check bytes that repair errors, as well as ordinary ones. To
-transmit them too, send the KISS command 6 (SetHardware) with the text `fx25=16`, `fx25=32` or `fx25=64`, the number of check bytes. `fx25=0` turns
-them off, as after each restart. Receivers without FX.25 still decode the packet. A packet that does not fit in a block leaves as usual.
-
-## Todo
-- Investigate if FX.25 can be added especially for hf.
-
 ![pcb_art](pico_tnc_action.jpg)
 
 ## How to build
 ```
-git clone https://github.com/pfiliberti/pico_tnc.git
+git clone https://github.com/Fede-26/pico_tnc.git
 cd pico_tnc
 mkdir build
 cd build
@@ -36,7 +68,7 @@ make -j4
 ```
 ## Building with Docker
 ```
-git clone https://github.com/pfiliberti/pico_tnc.git
+git clone https://github.com/Fede-26/pico_tnc.git
 cd pico_tnc
 docker build -t pico-builder .
 docker run -it --rm -v "$PWD:/vagrant" -w /vagrant pico-builder
@@ -49,3 +81,9 @@ make -j4
 ![bell202-wave](bell202-wave.png)
 ![terminal-scrren](command.png)
 [![schemantic](schematic.jpg)](schematic.png)
+
+The file `pico_tnc.uf2` in this folder is the one of the original project, without the changes of this fork.
+
+## Licence
+
+[BSD 3-Clause](LICENSE), Copyright (c) 2021 Kazuhisa Yokota, JN1DFF. The authors of the emulated TNC and of the emulator are in [CREDITS](CREDITS).
