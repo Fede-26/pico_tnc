@@ -1,5 +1,7 @@
 # Documentation
 
+Organised with [Diátaxis](https://diataxis.fr/).
+
 These pages cover what this fork adds: a small KISS TNC for a handheld radio. The full TNC with its commands and its mailbox is in the
 [manual of Pocket Pico](../doc/Pico_TNC_Manual.pdf) and in the [list of its commands](../doc/tnc_commands.txt).
 

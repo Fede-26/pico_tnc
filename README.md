@@ -15,14 +15,31 @@ Everything of Pocket Pico is still there, with the full TNC and its mailbox.
 The Pico with this circuit and a Baofeng receives and transmits: packets went from a phone with [Callstone](https://github.com/Fede-26/callstone) to a second radio and back. FX.25 and the RP2040-Zero passed their
 tests on a computer, and nobody has tried them on a board yet. The same goes for the FT-70D cable.
 
-## Start here
+## Documentation
 
-| You want to                                 | Read                                                                 |
-| ------------------------------------------- | -------------------------------------------------------------------- |
-| Try the firmware on a bare Pico             | [Your first start, without a radio](docs/tutorials/first-start.md)   |
-| Build the circuit                           | [Build the board](docs/how-to/build-the-board.md)                    |
-| Connect a Baofeng or a Yaesu FT-70D         | [Connect a radio](docs/how-to/connect-a-radio.md)                    |
-| Look up anything else                       | [Documentation](docs/README.md)                                      |
+The pages in [`docs/`](docs/README.md) are organised with [Diátaxis](https://diataxis.fr/). They cover what this fork adds. The full TNC is in the [manual of Pocket Pico](doc/Pico_TNC_Manual.pdf) and in the [list of its commands](doc/tnc_commands.txt). Start with the tutorial: it needs no radio.
+
+### [Tutorial](docs/README.md#tutorial): learn by doing
+
+- [Your first start, without a radio](docs/tutorials/first-start.md)
+
+### [How-to guides](docs/README.md#how-to-guides): do one thing
+
+- [Build the board](docs/how-to/build-the-board.md)
+- [Connect a Baofeng or a Yaesu FT-70D](docs/how-to/connect-a-radio.md)
+- [Set the volume and the transmit level](docs/how-to/set-the-levels.md)
+- [Connect a phone or a computer](docs/how-to/connect-an-app.md)
+- [Solve a problem](docs/how-to/solve-a-problem.md)
+- [Change the firmware](docs/how-to/change-the-firmware.md)
+
+### [Reference](docs/README.md#reference): look up a fact
+
+- [Hardware](docs/reference/hardware.md): pins, parts, circuit, cables, LED
+- [KISS and settings](docs/reference/kiss.md)
+
+### [Explanation](docs/README.md#explanation): understand how and why
+
+- [The modem](docs/explanation/modem.md)
 
 You need an amateur radio licence to transmit.
 
