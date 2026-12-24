@@ -34,7 +34,7 @@ static void expect(const char *name, double vrms, bool tone, bool transmit, int 
             block[i] = v < 0 ? 0 : v > 255 ? 255 : v;
         }
         if (n == 100) before = led;
-        level_update(block, BLOCK, tx);
+        level_update(block, BLOCK, tx, false);
         if (n >= 100) {
             on += led;
             rises += led && !before;

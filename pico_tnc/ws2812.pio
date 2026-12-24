@@ -1,0 +1,31 @@
+;
+; One WS2812 LED: 24 bits, green first. A bit takes 10 cycles, 1.25 us.
+; The line is high for 7 cycles in a one and for 2 in a zero.
+;
+.program ws2812
+.side_set 1
+
+.wrap_target
+bitloop:
+    out x, 1        side 0 [2]
+    jmp !x short    side 1 [1]
+    jmp bitloop     side 1 [4]
+short:
+    nop             side 0 [4]
+.wrap
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+static inline void ws2812_program_init(PIO pio, uint sm, uint offset, uint pin) {
+    pio_sm_config c = ws2812_program_get_default_config(offset);
+
+    sm_config_set_sideset_pins(&c, pin);
+    sm_config_set_out_shift(&c, false, true, 24);
+    sm_config_set_clkdiv(&c, clock_get_hz(clk_sys) / 8e6f);
+    pio_gpio_init(pio, pin);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}

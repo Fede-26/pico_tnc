@@ -4,6 +4,7 @@ add_executable(pico_tnc
         send.c
         receive.c
         level.c
+        rgb_led.c
         decode.c
         filter.c
         bell202.c
@@ -17,6 +18,7 @@ add_executable(pico_tnc
 )
 
 pico_generate_pio_header(pico_tnc ${CMAKE_CURRENT_LIST_DIR}/pio_dac.pio)
+pico_generate_pio_header(pico_tnc ${CMAKE_CURRENT_LIST_DIR}/ws2812.pio)
 
 # === Embed the ROM binary using objcopy ===
 set(ROM_SRC ${CMAKE_SOURCE_DIR}/roms/hk21rom.bin)

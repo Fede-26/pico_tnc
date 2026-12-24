@@ -1,10 +1,14 @@
 #include "pico/stdlib.h"
 #include "tnc.h"
 #include "level.h"
+#include "rgb_led.h"
 
 /*
  * Shows on the LED of the board whether the volume of the radio is right:
  *   steady: right, slow blink: too low, fast blink: too high, off: no audio.
+ * An RGB LED also takes the place of the LEDs for transmission and carrier:
+ *   green: right, yellow: too low, purple: too high, off: no audio,
+ *   red: transmitting, blue: receiving a packet.
  *
  * The levels are the variance of the 8 bit samples, where one step is 12.9 mV.
  * They leave a margin on both sides of what the demodulator can decode.
@@ -18,6 +22,8 @@
 #if PORT_N != 1 || ADC_BIT != 8
 #error "The level indicator reads one port with 8 bit samples"
 #endif
+
+#define BRIGHT 24           // of 255: the LED is close to the eye
 
 enum LEVEL { SILENT, LOW, GOOD, HIGH };
 
@@ -44,14 +50,18 @@ static void level_reset(void)
 
 void level_init(void)
 {
+#ifdef RGB_LED_PIN
+    rgb_led_init();
+#else
     gpio_init(LEVEL_LED_PIN);
     gpio_set_dir(LEVEL_LED_PIN, GPIO_OUT);
+#endif
     level = SILENT;
     level_reset();
 }
 
 /* Call it with each block of 10 ms: the blinking counts them. */
-void level_update(const uint8_t *samples, int count, bool transmitting)
+void level_update(const uint8_t *samples, int count, bool transmitting, bool receiving)
 {
     // The radio is mute while it transmits, so keep the last reading.
     if (transmitting) {
@@ -70,6 +80,15 @@ void level_update(const uint8_t *samples, int count, bool transmitting)
         }
     }
 
+#ifdef RGB_LED_PIN
+    if (transmitting) rgb_led_put(BRIGHT, 0, 0);
+    else if (receiving) rgb_led_put(0, 0, BRIGHT);
+    else if (level == GOOD) rgb_led_put(0, BRIGHT, 0);
+    else if (level == LOW) rgb_led_put(BRIGHT, BRIGHT / 2, 0);
+    else if (level == HIGH) rgb_led_put(BRIGHT, 0, BRIGHT);
+    else rgb_led_put(0, 0, 0);
+#else
     if (++ticks >= 100) ticks = 0;
     gpio_put(LEVEL_LED_PIN, level == GOOD || (level == LOW && ticks < 50) || (level == HIGH && ticks % 10 < 5));
+#endif
 }

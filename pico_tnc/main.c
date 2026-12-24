@@ -65,7 +65,7 @@ uint8_t Dip_Option; /* Holds dip switch option setting */
 int Read_Dip_Switch()
 {
     int retval = 0;
-    if (!gpio_get(DIP_SWITCH_0)) retval += 1;
+    if (!gpio_get(DIP_SWITCH_0) != DIP_SWITCH_0_INVERTED) retval += 1;
     if (!gpio_get(DIP_SWITCH_1)) retval += 2;
     if (!gpio_get(DIP_SWITCH_2)) retval += 4;
     return retval;

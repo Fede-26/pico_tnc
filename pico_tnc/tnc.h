@@ -225,12 +225,24 @@ typedef struct TNC {
 #define TNC_EMULATING_LED_PIN OPEN_TNC_RUN
 #define CON_LED_GPIO OPEN_TNC_CONNECT /* IO for Console LED */
 #define STA_LED_GPIO OPEN_TNC_STATION /* IO for Station LED */
+#elif defined(WAVESHARE_RP2040_ZERO)
+/* On this board GPIO16 drives the RGB LED, and 17 and 18 are only pads on the back. */
+#define DIP_SWITCH_0 8
+#define DIP_SWITCH_0_INVERTED 1 /* USB is KISS unless this pin is on ground: no wire in normal use */
+#define DIP_SWITCH_1 17
+#define DIP_SWITCH_2 18
+#define CON_LED_GPIO 14 /* IO for Console LED */
+#define STA_LED_GPIO 15 /* IO for Station LED */
+#define RGB_LED_PIN PICO_DEFAULT_WS2812_PIN
 #else
 #define DIP_SWITCH_0 16
 #define DIP_SWITCH_1 17
 #define DIP_SWITCH_2 18
 #define CON_LED_GPIO 14 /* IO for Console LED */
 #define STA_LED_GPIO 15 /* IO for Station LED */
+#endif
+#ifndef DIP_SWITCH_0_INVERTED
+#define DIP_SWITCH_0_INVERTED 0
 #endif
 #define LEVEL_LED_PIN PICO_DEFAULT_LED_PIN /* Volume of the radio, see level.c */
 

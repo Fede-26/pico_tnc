@@ -266,7 +266,7 @@ void receive(void)
 
         ++__tnc_time; // advance 10ms timer
 
-        level_update(buf[adc_read % BUF_NUM], BUF_LEN, tnc[0].busy);
+        level_update(buf[adc_read % BUF_NUM], BUF_LEN, tnc[0].busy, tnc[0].cdt);
 
         // process adc data
         for (int i = 0; i < BUF_LEN; i++) {
