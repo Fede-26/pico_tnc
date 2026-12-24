@@ -16,4 +16,5 @@ run() {
 
 run test_kiss $src/kiss.c
 run test_receive $src/decode.c $src/bell202.c $src/filter.c
+run test_level $src/level.c
 exit $status

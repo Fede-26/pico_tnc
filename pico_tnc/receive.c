@@ -42,6 +42,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #include "tnc.h"
 #include "decode.h"
 #include "bell202.h"
+#include "level.h"
 //#include "timer.h"
 
 // Channel 0 is GPIO26
@@ -155,6 +156,8 @@ void receive_init(void)
         tp->avg = 0;
     }
 
+    level_init();
+
     adc_init();
     adc_select_input(0); // start at ADC 0
     adc_set_round_robin(adc_rr_mask);
@@ -262,6 +265,8 @@ void receive(void)
 #endif
 
         ++__tnc_time; // advance 10ms timer
+
+        level_update(buf[adc_read % BUF_NUM], BUF_LEN, tnc[0].busy);
 
         // process adc data
         for (int i = 0; i < BUF_LEN; i++) {

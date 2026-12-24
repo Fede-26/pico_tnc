@@ -229,10 +229,10 @@ typedef struct TNC {
 #define DIP_SWITCH_0 16
 #define DIP_SWITCH_1 17
 #define DIP_SWITCH_2 18
-#define TNC_EMULATING_LED_PIN PICO_DEFAULT_LED_PIN
 #define CON_LED_GPIO 14 /* IO for Console LED */
 #define STA_LED_GPIO 15 /* IO for Station LED */
 #endif
+#define LEVEL_LED_PIN PICO_DEFAULT_LED_PIN /* Volume of the radio, see level.c */
 
 
 #define DEFAULT_ACTIVITY_COUNT 1000

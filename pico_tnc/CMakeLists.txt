@@ -3,6 +3,7 @@ add_executable(pico_tnc
         tnc.c
         send.c
         receive.c
+        level.c
         decode.c
         filter.c
         bell202.c
